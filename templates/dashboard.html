@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Agenda Judicial — Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f5f5f5; display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* TOPBAR */
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid #ddd;
+      padding: 0 24px;
+      height: 55px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .topbar .menu-icon { font-size: 22px; cursor: pointer; color: #555; }
+    .topbar .user-info { font-size: 13px; color: #555; display: flex; align-items: center; gap: 16px; }
+    .topbar .btn-salir { color: #b8960c; font-size: 13px; cursor: pointer; font-weight: 600; }
+
+    /* LAYOUT */
+    .layout { display: flex; flex: 1; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 200px;
+      background: #fff;
+      border-right: 1px solid #ddd;
+      padding: 16px 0;
+    }
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      color: #555;
+      text-decoration: none;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .sidebar a:hover { background: #f9f5e7; color: #b8960c; }
+    .sidebar .section { padding: 12px 20px 4px; font-size: 11px; color: #aaa; font-weight: 600; letter-spacing: 1px; }
+
+    /* MAIN */
+    .main { flex: 1; padding: 32px; }
+    h1 { font-size: 28px; font-weight: 300; color: #333; margin-bottom: 4px; }
+    .fecha { font-size: 18px; color: #777; margin-bottom: 28px; }
+
+    /* TABLA AGENDA */
+    .tabla-agenda {
+      width: 65%;
+      border-collapse: collapse;
+      margin-bottom: 32px;
+    }
+    .tabla-agenda th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: #999;
+      letter-spacing: 1px;
+      padding: 8px 12px;
+      border-bottom: 1px solid #ddd;
+    }
+    .tabla-agenda td {
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #444;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .tabla-agenda tr:hover td { background: #fafafa; }
+
+    /* STATS */
+    .stats { display: flex; gap: 16px; margin-top: 24px; }
+    .stat-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 24px;
+      border-radius: 6px;
+      color: #fff;
+      min-width: 160px;
+    }
+    .stat-card.pendientes { background: #b8960c; }
+    .stat-card.en_curso   { background: #d4a017; }
+    .stat-card.cerrados   { background: #555; }
+    .stat-card .icon { font-size: 28px; }
+    .stat-card .label { font-size: 12px; font-weight: 600; letter-spacing: 1px; }
+    .stat-card .num   { font-size: 28px; font-weight: 700; }
+
+    /* CALENDARIO (derecha) */
+    .right-panel { position: absolute; right: 40px; top: 100px; }
+    .cal {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 16px;
+      width: 280px;
+    }
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-weight: 700; font-size: 15px; }
+    .cal-header span { cursor: pointer; color: #b8960c; font-size: 18px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-day-header { text-align: center; font-size: 11px; font-weight: 700; color: #999; padding: 4px 0; }
+    .cal-day { text-align: center; padding: 6px 4px; font-size: 13px; border-radius: 50%; cursor: pointer; }
+    .cal-day:hover { background: #f9f5e7; }
+    .cal-day.today { background: #b8960c; color: #fff; font-weight: 700; border-radius: 50%; }
+    .cal-day.other-month { color: #ccc; }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #b8960c;
+      color: #fff;
+      font-size: 28px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fab:hover { background: #a07800; }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="menu-icon">☰</div>
+    <div class="user-info">
+      <span>{{ usuario }}</span>
+      <span class="btn-salir" onclick="logout()">➜ Salir</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <a href="/dashboard">🏠 Inicio</a>
+      <a href="#" onclick="verExpedientes()">🔧 Expedientes</a>
+      <div class="section">Reportes</div>
+      <a href="#">📄 Reportes</a>
+      <div class="section">Configuración</div>
+      <a href="#">⚙️ Configuración</a>
+      <a href="#">🏦 Aseguradora</a>
+      <a href="#">👤 Usuarios</a>
+      <a href="#">🏛️ Juzgado</a>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main" style="position:relative;">
+      <h1>Agenda del día</h1>
+      <div class="fecha" id="fechaHoy"></div>
+
+      <table class="tabla-agenda">
+        <thead>
+          <tr>
+            <th>ASEGURADORA</th>
+            <th>ASEGURADORA</th>
+            <th>JUZGADO</th>
+          </tr>
+        </thead>
+        <tbody id="tablaBody">
+          <tr><td colspan="3" style="text-align:center;color:#aaa;padding:24px;">Cargando...</td></tr>
+        </tbody>
+      </table>
+
+      <div class="stats">
+        <div class="stat-card pendientes">
+          <div class="icon">📋</div>
+          <div>
+            <div class="label">Pendientes</div>
+            <div class="num" id="numPendientes">--</div>
+          </div>
+        </div>
+        <div class="stat-card en_curso">
+          <div class="icon">📂</div>
+          <div>
+            <div class="label">En curso</div>
+            <div class="num" id="numEnCurso">--</div>
+          </div>
+        </div>
+        <div class="stat-card cerrados">
+          <div class="icon">🗜️</div>
+          <div>
+            <div class="label">Cerrados</div>
+            <div class="num" id="numCerrados">--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CALENDARIO -->
+      <div class="right-panel">
+        <div class="cal">
+          <div class="cal-header">
+            <span onclick="cambiarMes(-1)">‹</span>
+            <span id="calTitle"></span>
+            <span onclick="cambiarMes(1)">›</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAB -->
+  <button class="fab" title="Nueva cita">+</button>
+
+  <script>
+    const MESES = ["January","February","March","April","May","June",
+                   "July","August","September","October","November","December"];
+    const DIAS  = ["S","M","T","W","T","F","S"];
+    let calFecha = new Date();
+
+    // Fecha de hoy en texto
+    const hoy = new Date();
+    const DIAS_ES = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+    const MESES_ES = ["enero","febrero","marzo","abril","mayo","junio",
+                      "julio","agosto","septiembre","octubre","noviembre","diciembre"];
+    document.getElementById("fechaHoy").textContent =
+      `${DIAS_ES[hoy.getDay()]} ${hoy.getDate()} de ${MESES_ES[hoy.getMonth()]} de ${hoy.getFullYear()}`;
+
+    // Cargar agenda
+    async function cargarAgenda() {
+      const fecha = hoy.toISOString().split("T")[0];
+      const res  = await fetch(`/api/agenda?fecha=${fecha}`);
+      const data = await res.json();
+      const tbody = document.getElementById("tablaBody");
+      if (!data.data || data.data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#aaa;padding:24px;">Sin citas para hoy</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.data.map(r => `
+        <tr>
+          <td>${r.aseguradora}</td>
+          <td>${r.abogado}</td>
+          <td>${r.juzgado}</td>
+        </tr>`).join("");
+    }
+
+    // Cargar resumen
+    async function cargarResumen() {
+      const res  = await fetch("/api/resumen");
+      const data = await res.json();
+      if (data.data) {
+        document.getElementById("numPendientes").textContent = data.data.pendientes || 0;
+        document.getElementById("numEnCurso").textContent    = data.data.en_curso   || 0;
+        document.getElementById("numCerrados").textContent   = data.data.cerrados   || 0;
+      }
+    }
+
+    // Calendario
+    function renderCal() {
+      const y = calFecha.getFullYear();
+      const m = calFecha.getMonth();
+      document.getElementById("calTitle").textContent = `${MESES[m]} ${y}`;
+
+      const grid = document.getElementById("calGrid");
+      grid.innerHTML = DIAS.map(d => `<div class="cal-day-header">${d}</div>`).join("");
+
+      const firstDay = new Date(y, m, 1).getDay();
+      const totalDays = new Date(y, m + 1, 0).getDate();
+      const prevDays  = new Date(y, m, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        grid.innerHTML += `<div class="cal-day other-month">${prevDays - firstDay + i + 1}</div>`;
+      }
+      for (let d = 1; d <= totalDays; d++) {
+        const isToday = d === hoy.getDate() && m === hoy.getMonth() && y === hoy.getFullYear();
+        grid.innerHTML += `<div class="cal-day ${isToday ? 'today' : ''}">${d}</div>`;
+      }
+    }
+
+    function cambiarMes(dir) {
+      calFecha.setMonth(calFecha.getMonth() + dir);
+      renderCal();
+    }
+
+    async function logout() {
+      await fetch("/api/logout", { method: "POST" });
+      window.location.href = "/";
+    }
+
+    function verExpedientes() {
+      alert("Módulo de expedientes — conectar al endpoint /api/expedientes");
+    }
+
+    cargarAgenda();
+    cargarResumen();
+    renderCal();
+  </script>
+</body>
+</html>

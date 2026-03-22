@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Agenda Judicial — Login</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f0f0;
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: #fff;
+      border: 2px solid #b8960c;
+      border-radius: 12px;
+      padding: 40px 36px;
+      width: 340px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+    }
+    .logo {
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    h2 {
+      text-align: center;
+      color: #b8960c;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    input:focus { border-color: #b8960c; }
+    button {
+      width: 100%;
+      padding: 13px;
+      background: #2d2d2d;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    button:hover { background: #444; }
+    .forgot {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: #888;
+      cursor: pointer;
+    }
+    .error {
+      background: #fee;
+      border: 1px solid #f88;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 12px;
+      color: #c00;
+      margin-bottom: 12px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">
+      <img src="/static/logo.png" alt="Logo" style="height:40px;" onerror="this.style.display='none'"/>
+    </div>
+    <h2>INGRESAR A CUENTA</h2>
+    <div class="error" id="error"></div>
+    <input type="text"     id="usuario"    placeholder="USUARIO"/>
+    <input type="password" id="contrasena" placeholder="CONTRASEÑA"/>
+    <button onclick="login()">INGRESAR A CUENTA</button>
+    <div class="forgot">OLVIDASTE TU CONTRASEÑA</div>
+  </div>
+
+  <script>
+    async function login() {
+      const username = document.getElementById('usuario').value.trim();
+      const password = document.getElementById('contrasena').value;
+      const errorEl = document.getElementById('error');
+      errorEl.style.display = 'none';
+
+      if (!username || !password) {
+        errorEl.textContent = 'Ingresa usuario y contraseña.';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      const res  = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+
+      if (data.status === 'ok') {
+        window.location.href = '/dashboard';
+      } else {
+        errorEl.textContent = data.message || 'Credenciales inválidas.';
+        errorEl.style.display = 'block';
+      }
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') login();
+    });
+  </script>
+</body>
+</html>
